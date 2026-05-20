@@ -1,0 +1,36 @@
+name: Build Airgap Docker Image
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build docker image
+        run: |
+          docker build \
+            -t airgap-demo:${{ github.sha }} .
+
+      - name: Save image as tar
+        run: |
+          docker save \
+            airgap-demo:${{ github.sha }} \
+            -o airgap-demo.tar
+
+      - name: Compress image
+        run: |
+          gzip airgap-demo.tar
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: airgap-image
+          path: airgap-demo.tar.gz
